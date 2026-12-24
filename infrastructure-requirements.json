@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "artefact": "process",
+  "requirements": [
+    {
+      "id": "process-database",
+      "kind": "postgresql",
+      "port": "PgPool",
+      "contract": "CONTRACT.md",
+      "compatibility": "PostgreSQL 18; scoped owner runtime, migration and diagnostic roles; durable transactions, fenced claims, scoped row-level containment, backup and restore verification",
+      "optional": false,
+      "failureBehavior": "Not ready; refuse protected reads and writes; reconcile original command where commitment is uncertain. Never use memory as fallback."
+    }
+  ]
+}
