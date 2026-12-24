@@ -99,3 +99,9 @@ Provider contracts govern their published interfaces; targets are not accepted r
 |---|---|---|
 | Architecture technical resource catalogue | Verified standards and references (BPMN, ISO 9001, OWASP ASVS, WCAG, XState, Ajv) | [RESOURCES.md](https://github.com/nuxt-layers/architecture/blob/master/RESOURCES.md) |
 | RFC 9457 | HTTP problem details | [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) |
+
+## Proposed architectural reconciliation (not yet accepted)
+
+| Entry | Purpose | Reference |
+|---|---|---|
+| Process provider scope proposal | Clarify Task-supported contexts and explicit refusal when providers cannot represent actual owner scope | [Architecture PR #250](https://github.com/nuxt-layers/architecture/pull/250) |
