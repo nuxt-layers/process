@@ -1,0 +1,288 @@
+{
+  "schemaVersion": "1",
+  "name": "@nuxt-layers/process",
+  "version": "0.0.0",
+  "classification": "platform",
+  "status": "target-contract",
+  "provides": [
+    {
+      "capability": "Process",
+      "contractVersion": "1",
+      "interfaces": [
+        "process-definition",
+        "process-instance",
+        "stage-transition",
+        "process-exception",
+        "process-outcome",
+        "process-evidence-source",
+        "process-choosers",
+        "process-http",
+        "process-errors",
+        "process-events",
+        "process-settings",
+        "process-jobs",
+        "process-reports",
+        "process-discovery",
+        "process-portability",
+        "process-operations",
+        "process-disposition",
+        "process-presentation",
+        "help-resources",
+        "internationalisation-resources"
+      ]
+    }
+  ],
+  "requires": [
+    {
+      "capability": "IAMIntegration",
+      "contractVersion": "^1",
+      "optional": false,
+      "interfaces": [
+        "caller-resolution",
+        "access-decision-port"
+      ],
+      "purpose": "Trusted caller and current access decision for protected operations."
+    },
+    {
+      "capability": "Identity",
+      "contractVersion": "^2",
+      "optional": false,
+      "interfaces": [
+        "directory-query"
+      ],
+      "purpose": "Validate owners and role assignees."
+    },
+    {
+      "capability": "Authorisation",
+      "contractVersion": "^5",
+      "optional": false,
+      "interfaces": [
+        "access-scope-query"
+      ],
+      "purpose": "Constrain queries to authorised scopes."
+    },
+    {
+      "capability": "Clock",
+      "contractVersion": "^1",
+      "optional": false,
+      "interfaces": [
+        "current-time",
+        "temporal-arithmetic",
+        "temporal-validation",
+        "time-zone-interpretation"
+      ],
+      "purpose": "Qualified time, deadlines and validity."
+    },
+    {
+      "capability": "Configuration",
+      "contractVersion": "^2",
+      "optional": false,
+      "interfaces": [
+        "effective-settings"
+      ],
+      "purpose": "Effective operational settings."
+    },
+    {
+      "capability": "Audit",
+      "contractVersion": "^1",
+      "optional": false,
+      "interfaces": [
+        "evidence-intake"
+      ],
+      "purpose": "Independent accountable evidence custody."
+    },
+    {
+      "capability": "Privacy",
+      "contractVersion": "^1",
+      "optional": false,
+      "interfaces": [
+        "disclosure-constraint",
+        "retention-coordination"
+      ],
+      "purpose": "Current disclosure, retention and rights constraints."
+    },
+    {
+      "capability": "Cryptographic",
+      "contractVersion": "^1",
+      "optional": false,
+      "interfaces": [
+        "content-digests",
+        "authenticated-encryption",
+        "cryptographic-profiles"
+      ],
+      "purpose": "Definition and approval binding digests and protected cursors."
+    },
+    {
+      "capability": "UUIDGenerator",
+      "contractVersion": "^1",
+      "optional": false,
+      "interfaces": [
+        "generate-uuid"
+      ],
+      "purpose": "Stable owned identifiers."
+    },
+    {
+      "capability": "ErrorNormalisation",
+      "contractVersion": "^1",
+      "optional": false,
+      "interfaces": [
+        "normalise-error"
+      ],
+      "purpose": "Safe error projection."
+    },
+    {
+      "capability": "Policy",
+      "contractVersion": "^1",
+      "optional": true,
+      "interfaces": [
+        "policy-evaluation"
+      ],
+      "purpose": "Installation with a bound governing policy source."
+    },
+    {
+      "capability": "Workflow",
+      "contractVersion": "^1",
+      "optional": true,
+      "interfaces": [
+        "approval-case",
+        "approval-outcome"
+      ],
+      "purpose": "Approval requirements and governed procedures."
+    },
+    {
+      "capability": "Task",
+      "contractVersion": null,
+      "contractStatus": "unpublished",
+      "optional": true,
+      "interfaces": [
+        "task-definition",
+        "task-completion",
+        "task-verification"
+      ],
+      "purpose": "Task requirements."
+    },
+    {
+      "capability": "Storage",
+      "contractVersion": "^2",
+      "optional": true,
+      "interfaces": [
+        "staged-transfer",
+        "file-delivery",
+        "file-deletion"
+      ],
+      "purpose": "Document upload."
+    },
+    {
+      "capability": "ContentSecurity",
+      "contractVersion": "^1",
+      "optional": true,
+      "interfaces": [
+        "assessment-request",
+        "eligibility"
+      ],
+      "purpose": "Safety of uploaded files."
+    },
+    {
+      "capability": "LegalCompliance",
+      "contractVersion": "^1",
+      "optional": true,
+      "interfaces": [
+        "qualified-constraint"
+      ],
+      "purpose": "Applicable legal constraints."
+    },
+    {
+      "capability": "Scheduler",
+      "contractVersion": "^1",
+      "optional": true,
+      "interfaces": [
+        "schedule-registration",
+        "occurrence-dispatch"
+      ],
+      "purpose": "Scheduled due work."
+    },
+    {
+      "capability": "MessageQueue",
+      "contractVersion": "^1",
+      "optional": true,
+      "interfaces": [
+        "message-handoff"
+      ],
+      "purpose": "Distribution of committed events."
+    },
+    {
+      "capability": "Notifications",
+      "contractVersion": "^1",
+      "optional": true,
+      "interfaces": [
+        "notice-intake"
+      ],
+      "purpose": "Assignment, deadline and outcome notices."
+    },
+    {
+      "capability": "Logging",
+      "contractVersion": "^1",
+      "optional": true,
+      "interfaces": [
+        "diagnostic-intake"
+      ],
+      "purpose": "Redacted diagnostics."
+    },
+    {
+      "capability": "Observability",
+      "contractVersion": "^1",
+      "optional": true,
+      "interfaces": [
+        "signal-intake"
+      ],
+      "purpose": "Operational signals."
+    },
+    {
+      "capability": "Search",
+      "contractVersion": "^1",
+      "optional": true,
+      "interfaces": [
+        "source-registration"
+      ],
+      "purpose": "Shared discovery."
+    },
+    {
+      "capability": "ThemeManager",
+      "contractVersion": "^1",
+      "optional": true,
+      "interfaces": [
+        "effective-theme"
+      ],
+      "purpose": "Optional workspace."
+    },
+    {
+      "capability": "UI",
+      "contractVersion": "^1",
+      "optional": true,
+      "interfaces": [
+        "component-library"
+      ],
+      "purpose": "Optional workspace."
+    }
+  ],
+  "publicExports": [
+    "."
+  ],
+  "ports": [
+    {
+      "port": "PgPool",
+      "optional": false,
+      "purpose": "Separate scoped owner migration, runtime and diagnostic PostgreSQL connections"
+    },
+    {
+      "port": "EvidenceSource",
+      "optional": true,
+      "purpose": "Required for each selected source fact type"
+    },
+    {
+      "port": "Chooser",
+      "optional": true,
+      "purpose": "Required people and group chooser for selected workspace; domain subject and reference choosers where applicable"
+    }
+  ]
+}
