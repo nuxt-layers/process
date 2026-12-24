@@ -6,7 +6,7 @@ The headless TypeScript service supports manual processes, typed data, timed wai
 
 **Status:** target documentation for independent rebuild. No installable package or accepted implementation exists in this repository. The current target describes the planned integration, not a functioning service.
 
-Once accepted, consumers compose the package once with a scoped PostgreSQL 18 pool, required provider contracts, an explicit Policy declaration and selected optional modes. Use only the root public entry point and the documented operations; do not read Process tables. See [CONTRACT.md](CONTRACT.md) for target composition, permissions, data structures, provider gaps and safe failure behaviour. The packaging condition requires two independent consumers at G3.
+Once accepted, consumers compose the package once with a scoped PostgreSQL 18 pool, required provider contracts, an explicit Policy declaration and selected optional modes. Use only the root public entry point and the documented operations; do not read Process tables. See [CONTRACT.md](CONTRACT.md) for target composition, permissions, data structures, owner-published provider bindings and safe failure behaviour. The packaging condition requires two independent consumers at G3.
 
 - [Contract](CONTRACT.md) — integration and implementation handover
 - [Resources](RESOURCES.md) — authoritative design, dependencies and engineering references

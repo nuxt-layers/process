@@ -4,10 +4,10 @@
 |---|---|
 | Package | @nuxt-layers/process |
 | Capability | Process, platform capability, domain ownership; headless TypeScript, optional Nuxt presentation |
-| Contract | 1.0.0-target, compatibility identifier 1 (proposed extension of the existing bounded facets) |
+| Contract | 1.0.0-target, compatibility identifier 1 (additive extension of the existing bounded facets) |
 | Implementation / release / verification | None established; repository contains documentation only. Proposed private package version 0.0.0. |
 
-Process owns repeatable business-process progression and qualified outcomes, not the domain actions that the process describes. This target specification extends the existing scoped due-work and UUID Generator bindings without changing their interfaces. Canonical authority: *Process design* and governing decisions listed in [RESOURCES.md](RESOURCES.md). The provider gaps below are explicit; no operational compatibility or completed implementation is claimed.
+Process owns repeatable business-process progression and qualified outcomes, not the domain actions that the process describes. This target specification extends the existing scoped due-work and UUID Generator bindings without changing their interfaces. Canonical authority: *Process design* and governing decisions listed in [RESOURCES.md](RESOURCES.md). The owner-published, additive provider projections below bind the target contract; no operational compatibility or completed implementation is claimed.
 
 ## Install
 
@@ -67,34 +67,288 @@ The database port is a host-supplied pg-compatible pool, with separate owner mig
 
 ### Provider contract bindings
 
-| Provider compatibility | Discovery interfaces | Published callable binding | Exact integration obligation / gap |
+| Provider compatibility | Discovery interfaces | Published callable binding | Exact integration obligation |
 |---|---|---|---|
-| IAMIntegration 1 | caller-resolution, access-decision-port | ScopedIAM.resolveScopedCaller / decideScoped; Authorisation 5 CallerAssertion and DecisionInput, exact target group and purpose | Scoped facet exists; tenant-wide and installation-personal authority must be representable, otherwise refuse; full suite legacy reconciliation remains open. |
-| Identity 2 | directory-query | getIdentityDirectoryQuery / getIdentityStandingQuery; strong group, tenant, principal/membership observations | Confirmed current standing only; no inherited grant. |
-| Authorisation 5 | access-scope-query | AuthorisationService.listAuthorisationVisibleGroups, authorise via IAM; final item check | Tenant/group candidate scopes are not grants; do not synthesize group for tenant-wide or installation-personal ownership. |
+| IAMIntegration 1 | caller-resolution, access-decision-port | `ProcessIamFacet<E>`: resolveProcessCaller, decideProcess | Current qualified caller and exact permission; full suite evolution does not change this bounded source facet. |
+| Identity 2 | directory-query | `ProcessIdentityFacet<E>`: qualifyScope, qualifyPrincipal, qualifyGroup | Current standing, actual context and independently established authority anchor; no inherited grant. |
+| Authorisation 5 | access-scope-query | `ProcessAuthorisationFacet<E>`: decideProcess, listProcessScopes, registerProcessPermissions | Candidate scope is not a grant; final resource and permission check is mandatory. |
 | Clock 1 | current-time, temporal-arithmetic, temporal-validation, time-zone-interpretation | Provider-required clock variant; now, parse, add, compare, resolveLocal | No system-clock fallback for protected transitions; reject ambiguous local time. |
-| Configuration 2 | effective-settings | resolveEffective(caller, { context, keys, atomicRequired: true }) | Require complete current effective settings; reject stale or partial response. |
-| Audit 1 | evidence-intake | submit(event, AuditAssertion) and reconcileReceipt(event, {sourceEventId, assertionFingerprint}) | Exact source-event identity and qualified durable custody; gate before disclosure/effect. |
-| Privacy 1 | disclosure-constraint, retention-coordination | PrivacyService.resolveDisclosure and resolveRetention, source-owner disposition binding | Current purpose, disclosure, hold and retention qualification; no absence inference. |
+| Configuration 2 | effective-settings | `ProcessConfigurationFacet<E>`: resolveProcessSettings | Complete current settings; reject stale or partial answers. |
+| Audit 1 | evidence-intake | `ProcessAuditFacet<E>`: submitProcessEvidence, reconcileProcessEvidence | Stable event identity and qualified durable custody; gate before disclosure/effect. |
+| Privacy 1 | disclosure-constraint, retention-coordination | `ProcessPrivacyFacet<E>`: disclosure, retention, qualifyDisposition, acknowledgeDisposition | Current disclosure, retention and hold; disposition remains source-owned. |
 | Cryptographic 1 | content-digests, authenticated-encryption, cryptographic-profiles | Root digest generation, encrypt/decrypt, approved profile and key binding | Require compatible content digest and authenticated cursor encryption profiles; no key or digest fallback. |
 | UUIDGenerator 1 | generate-uuid | generateUuid(version) | Preserve existing UUID binding below. |
 | ErrorNormalisation 1 | normalise-error | normaliseError; schema 1 error and safe correlation | No raw messages or provider errors. |
-| Policy 1 | policy-evaluation | PolicyService.evaluatePolicy / qualifyEvaluation; exact OperationBinding | Register process.governed-operation; complete and current policy revision, no implicit not-required. |
-| Workflow 1 | approval-case, approval-outcome | WorkflowService.requestApproval / getOutcome / withdrawCase; SourceBindingRegistration.verifyRequirement | Workflow's registration scopes are installation or tenant; explicit support for actual group/personal target binding needs reconciliation; no scope widening. |
-| Task (unpublished facet) | task-definition, task-completion, task-verification | Conceptual design: requestWork, getWorkOutcome, withdrawWork (for unfinished work) | Published root exposes only UUID Generator dependency; required task admission/outcome/withdrawal interface unavailable. Task-required definitions cannot publish without supported provider scope. Task design explicitly forbids source requests into personal scope. |
-| Storage 2 | staged-transfer, file-delivery, file-deletion | StorageService.signUpload / claim / signDownload / remove / operationStatus | Use actual scoped consumer process, signed grant and exact immutable bytes; mediated-only transfer unsupported until reconciled, no arbitrary URL. |
-| ContentSecurity 1 | assessment-request, eligibility | ContentSecurityService assessment request and getEligibility | Check exact material revision/digest and eligibility, fail closed. |
-| LegalCompliance 1 | qualified-constraint | getQualifiedConstraints and applicable hold/disposition reservations | Qualified current constraints and coverage; no legal conclusions inferred. |
+| Policy 1 | policy-evaluation | `ProcessPolicyFacet<E>`: evaluateProcess, qualifyProcess | Exact registered definition, digest, operation and current evaluation. |
+| Workflow 1 | approval-case, approval-outcome | `ProcessWorkflowFacet<E>`: validateRoute, requestProcessApproval, readProcessApproval, withdrawProcessApproval | Exact underlying installation/tenant registration, group/personal target retained and verified; no widening. |
+| Task 1 | task-definition, task-completion, task-verification | `ProcessTaskFacet<E>`: validateTaskDefinition, requestWork, getWorkOutcome, withdrawWork | Installation or authorised group source work only; tenant-wide requires an explicit separately authorised same-tenant work group; personal is invalid. |
+| Storage 2 | staged-transfer, file-delivery, file-deletion | `ProcessStorageFacet<E>`: beginProcessUpload, claimProcessUpload, deliverProcessFile, disposeProcessFile, reconcileProcessTransfer | Signed transfer only; exact immutable bytes and scoped consumer process. |
+| ContentSecurity 1 | assessment-request, eligibility | `ProcessContentSecurityFacet<E>`: requestProcessAssessment, getProcessEligibility | Exact material digest, revision and fresh eligibility. |
+| LegalCompliance 1 | qualified-constraint | `ProcessLegalFacet<E>`: qualifyProcessConstraints | Current qualified constraints, coverage and holds. |
 | Scheduler 1 | schedule-registration, occurrence-dispatch | Contribution, resolveTaskCaller, classifyTaskResult; existing due-work facet | Native maintenance fallback; same owner claim/fence. |
-| MessageQueue 1 | message-handoff | MqService.handoff / reconcileCustody; MqSourceClaimPort | Qualified durable custody only; outbox remains authoritative. |
-| Notifications 1 | notice-intake | submitNotice(event, NoticeInstruction); qualified custody | Current role holders, minimal data and safe link; no delivery inferred. |
-| Logging 1 | diagnostic-intake | LoggingService.submit / submitDurable / getReceipt | Register redacted diagnostic codes; logging cannot change commitment. |
-| Observability 1 | signal-intake | recorder(sourceId), submitTelemetry / submitSourceHealth | Redacted technical instruments only; no business state. |
-| Search 1 | source-registration | Source registration and minimised projection, withdrawal and query recheck | No native general-purpose full-text engine; native exact/prefix filtering remains. |
-| ThemeManager 1 | effective-theme | Existing effective theme and semantic presentation contract | Current provider itself reports unresolved integration; optional workspace not operationally accepted. |
+| MessageQueue 1 | message-handoff | `ProcessMessageQueueFacet<E>`: handoffProcessEvent, reconcileProcessEvent | Durable qualified custody; Process outbox remains authoritative. |
+| Notifications 1 | notice-intake | `ProcessNotificationsFacet<E>`: submitProcessNotice | Current recipients, safe link, minimum data; no delivery inferred. |
+| Logging 1 | diagnostic-intake | `ProcessLoggingFacet<E>`: submitProcessDiagnostic | Registered redacted diagnostics; cannot change commitment. |
+| Observability 1 | signal-intake | `ProcessObservabilityFacet<E>`: recordProcessSignal | Bounded technical signals, not business state. |
+| Search 1 | source-registration | `ProcessSearchFacet<E>`: publishProcessProjection, withdrawProcessProjection | Minimal scoped projections, withdrawal and current authority on opening. |
+| ThemeManager 1 | effective-theme | Existing effective theme and semantic presentation contract | No changes to this provider. Workspace requires compatible accepted presentation runtime; headless unaffected. |
 | UI 1 | component-library | Published UI component library | Use only public accessible components; no duplicate theme or controls. |
 
-Provider contracts are target declarations, not evidence of accepted versions. Where the table identifies a published operation, consume that owner's signature and error/qualification semantics unchanged. Composition uses the relevant public service/facet types from the provider's root or documented entry point (and only those methods), not a Process-defined replacement provider API. Register provider work and evidence with actual Process workload and source identity, exact record scope, purpose, revision, correlation, stable command/occurrence identity and deadline. Preserve committed/pending/refused/unknown, provenance, coverage and validity. Reject wrong owner, unsupported scope, expired, incomplete or unverifiable qualification; reconcile original request before repeating. Required bindings fail closed, while optional absence uses the approved mode below.
+The bounded facets are owner-published target declarations; they do not establish operational acceptance. Where the table identifies a published operation, consume that owner's signature and error/qualification semantics unchanged. Composition uses the relevant public service/facet types from the provider's root or documented entry point (and only those methods), not a Process-defined replacement provider API. Register provider work and evidence with actual Process workload and source identity, exact record scope, purpose, revision, correlation, stable command/occurrence identity and deadline. Preserve committed/pending/refused/unknown, provenance, coverage and validity. Reject wrong owner, unsupported scope, expired, incomplete or unverifiable qualification; reconcile original request before repeating. Required bindings fail closed, while optional absence uses the approved mode below.
+
+### Owner-published provider projections
+
+The following declarations are structural, identical to the bounded Process-facing owner contracts. Type imports may use the owner's documented type entry after packaging; a test substitute can implement these structural declarations independently. No host-written policy, storage, retry or domain adapters.
+
+These are additive, server-only, compatibility-1 target projections of this owner's existing public service, not a replacement contract, new runtime dependency on Process, new HTTP route, new permission, alternative owner, or claim of implementation. The source's context and reference types are structural projections; a recipient validates them, does not trust request values or widen scope. The source event identifies the registered workload and current actor/authority independently; authenticate the invoking workload, re-establish current authority, deadline and purpose, validate the exact source, subject, scope, revision and allowed operation using owner-public bindings. Source Scope remains the actual source scope; provider-owned references use their actual context and a separately qualified association to the source; do not fabricate a tenant/group, elevate personal use to installation, or assume scope from identity, a UUID, role, membership or reference. Tenant-wide uses the exact independently verified tenant and authority anchor only; personal uses the permanent group and its actual tenant or null. An optional mode unsupported in the actual scope refuses; mandatory unavailable operations fail closed. Scope, revision, observedAt, validUntil and provenance on verified query results reflect independently qualified current facts; partial, stale, denied or unrepresentable facts do not become confirmed. Safe codes only; no sensitive data or protected existence in refusal. Command UUID is stable, exact input and source fingerprint; same identity and content reconciles original result, conflicting identity refuses, unknown is reconciled before any repeat. Provider implementation owns this projection and native mapping; host only supplies composed owner projection, never access, retry, data or business mappings.
+
+```ts
+export type ProcessSourceScope =
+  | { installationId: string; kind: 'installation' }
+  | { installationId: string; kind: 'tenant'; tenantId: string }
+  | { installationId: string; kind: 'group'; tenantId: string; groupId: string }
+  | { installationId: string; kind: 'personal'; tenantId: string | null; groupId: string }
+export type ProcessSourceRef = { owner: string; type: string; id: string; scope: ProcessSourceScope; revision?: string }
+export type ProcessBindingCall<E> = { event: E; scope: ProcessSourceScope; purpose: string; correlationId: string; deadline: string; signal?: AbortSignal }
+export type ProcessQualification<T> =
+  | { status: 'verified'; value: T; scope: ProcessSourceScope; source: ProcessSourceRef; revision: string; observedAt: string; validUntil: string }
+  | { status: 'refused' | 'unavailable' | 'unknown'; code: string }
+export type ProcessBindingCommand = { commandId: string; expectedRevision?: string; source: ProcessSourceRef }
+export type ProcessBindingReceipt<T> =
+  | { status: 'committed'; value: T; receipt: ProcessSourceRef; revision: string }
+  | { status: 'pending' | 'unknown'; reconciliation: ProcessSourceRef; code: string }
+  | { status: 'refused'; code: string }
+```
+
+#### Identity
+
+```ts
+export type ProcessIdentityStanding = { actor: ProcessSourceRef; kind: 'person' | 'service'; active: boolean;
+  groups: readonly { ref: ProcessSourceRef; active: boolean; direct: boolean; owner: boolean }[];
+  personalGroup?: ProcessSourceRef }
+export type ProcessScopeIdentity = { scope: ProcessSourceScope; active: boolean; authorityAnchor?: ProcessSourceRef;
+  personalOwner?: ProcessSourceRef }
+export interface ProcessIdentityFacet<E> {
+  qualifyScope(c: ProcessBindingCall<E>): Promise<ProcessQualification<ProcessScopeIdentity>>
+  qualifyPrincipal(c: ProcessBindingCall<E>, principal: ProcessSourceRef): Promise<ProcessQualification<ProcessIdentityStanding>>
+  qualifyGroup(c: ProcessBindingCall<E>, group: ProcessSourceRef): Promise<ProcessQualification<{ active: boolean; ownScope: ProcessSourceScope; membersEligible: boolean }>>
+}
+```
+
+Project getIdentityDirectoryQuery, getIdentityStandingQuery and current authorised directory/governance facts. The tenant-wide anchor is the exact independently established founding/root group of that tenant, not guessed from an arbitrary group or used as source ownership. A personal context verifies the unique permanent group, owner and home scope (null tenant only if truly installation-personal). No permissions or membership invented; groups and member eligibility are qualified; ambiguous/absent/inactive references refuse affected use. Revalidate before any role change.
+
+#### Authorisation
+
+```ts
+export type ProcessAccessActor = { principal: ProcessSourceRef; kind: 'person' | 'service'; assurance: 'aal1' | 'aal2';
+  phishingResistant: boolean; authenticatedAt: string; phishingResistantAt: string | null; session: string }
+export type ProcessAccessDecision = { outcome: 'allow' | 'deny' | 'step-up' | 'unavailable'; allowed: boolean;
+  obligations: readonly string[]; requiredAssurance?: { level: 'aal1' | 'aal2'; phishingResistant: boolean; maxAgeSeconds?: number } }
+export type ProcessPermissionRegistration = { name: string; description: string; risk: 'low' | 'medium' | 'high' | 'critical'; effect: 'view' | 'change';
+  scopes: readonly ProcessSourceScope['kind'][]; publicEligible: false; guestEligible: false }
+export interface ProcessAuthorisationFacet<E> {
+  decideProcess(c: ProcessBindingCall<E>, input: { actor: ProcessAccessActor; permission: string; resource: ProcessSourceRef; facts: Readonly<Record<string,string|number|boolean|null>> }): Promise<ProcessQualification<ProcessAccessDecision>>
+  listProcessScopes(c: ProcessBindingCall<E>, input: { permission: string; cursor?: string; limit: number }): Promise<ProcessQualification<{ scopes: readonly ProcessSourceScope[]; resources: readonly ProcessSourceRef[]; nextCursor: string | null }>>
+  registerProcessPermissions(c: ProcessBindingCall<E>, definitions: readonly ProcessPermissionRegistration[]): Promise<ProcessQualification<{ registered: true }>>
+}
+```
+
+The additive projected source decision uses the existing access evaluator, permission registration and visible-group/grant queries, preserving native step-up and obligations. For tenant scope the actual tenant-qualified root/founding anchor is checked, and permission must expressly cover the source's tenant-wide resource; no inherited access. For installation-personal use Domain 3 owner personal-group route and current standing, never Domain 2. For tenant personal scope check sole permanent member, no delegation. For installation scope use real Domain 2 authority. For explicit authorised cross-tenant participation preserve actual target scope and verified grant. Actor in input is independently authenticated; a service can only perform registered workload operations, not human decisions. Candidate scopes/refs are necessary not sufficient; item permission and source role/participation evaluated by owner on each use. Cursor bound to caller/scope/permission and coverage; refuse partial if complete list unavailable. Register only the declared Process permission catalogue; no wildcards, default role or implicit grant. Native Scope and decide signatures unchanged.
+
+#### IAMIntegration
+
+```ts
+export interface ProcessIamFacet<E> {
+  resolveProcessCaller(c: ProcessBindingCall<E>): Promise<ProcessQualification<ProcessAccessActor>>
+  decideProcess(c: ProcessBindingCall<E>, input: { actor: ProcessAccessActor; permission: string; resource: ProcessSourceRef; facts: Readonly<Record<string,string|number|boolean|null>> }): Promise<ProcessQualification<ProcessAccessDecision>>
+}
+```
+
+This is the suite's protected caller-resolution/access-decision contribution for Process. It resolves Authentication and Identity standing and calls the Authorisation ProcessAuthorisationFacet.decideProcess unchanged; the decision shape is identical to that owner. Independent incoming caller and workload verification, exact tenant anchor or personal group, actual Domain 2 installation versus Domain 3 use, current assurance and purpose; reject guest, public, break-glass, unsupported standing and ambiguity. No role, approval, access or tenant fabricated, preserve deny/step-up/unavailable and obligations. Does not claim full legacy suite reconciliation or replace ScopedIAM.
+
+#### Configuration
+
+```ts
+export type ProcessSettingKey = 'maxStages'|'maxRequirementsPerStage'|'maxOpenInstances'|'maxReturnsPerStage'|'maxRequestBytes'|'maxTextChars'|'maxDocumentBytes'|'maxExportRows'|'exportExpiryMinutes'|'dueSoonHours'|'maintenanceIntervalSeconds'|'retryMaxAttempts'|'retryMaxDelaySeconds'|'closedInstanceRetentionDays'|'receiptRetentionDays'|'workspaceEnabled'
+export type ProcessSettings = { [K in Exclude<ProcessSettingKey,'workspaceEnabled'>]: number } & { workspaceEnabled: boolean }
+export interface ProcessConfigurationFacet<E> {
+  resolveProcessSettings(c: ProcessBindingCall<E>): Promise<ProcessQualification<ProcessSettings>>
+}
+```
+
+Project Configuration's effective settings at installation and exact tenant scope. Group/personal-tenant use that tenant's qualified narrowing of installation; installation-personal uses only the explicitly qualified installation defaults/ceilings for this application source, never Domain 2 actor elevation. No group/account/resource override. All keys required in a complete atomic current revision; owner settings remain process.* and validated against Process declarations; no stale/partial fallback, missing or invalid value refuses affected new work. Register Process owner definitions through existing Configuration registration, not a duplicate store.
+
+#### Audit
+
+```ts
+export type ProcessAuditCode = 'definition.changed'|'definition.published'|'definition.retired'|'definition.shared'|'definition.exchanged'|'instance.started'|'instance.controlled'|'instance.reassigned'|'instance.reopened'|'instance.migrated'|'instance.concluded'|'stage.decided'|'stage.returned'|'evidence.recorded'|'evidence.verified'|'evidence.disclosed'|'requirement.waived'|'exception.changed'|'instance.exported'|'operation.reconciled'|'disposition.applied'|'access.denied'
+export type ProcessAuditAssertion = { schemaVersion: 1; sourceEventId: string; type: `process.${ProcessAuditCode}`; version: 1; action: string;
+  target: ProcessSourceRef; occurrenceTime: string; observationTime: string; effectiveTime?: string;
+  outcome: 'attempted'|'denied'|'authorised'|'pending'|'committed'|'failed'|'unconfirmed'; certainty: 'confirmed'|'unknown';
+  policy?: ProcessSourceRef; procedure?: ProcessSourceRef; correlationId: string }
+export type ProcessAuditCustody = { receipt: ProcessSourceRef; sourceEventId: string; fingerprint: string }
+export interface ProcessAuditFacet<E> {
+  submitProcessEvidence(c: ProcessBindingCall<E>, assertion: ProcessAuditAssertion): Promise<ProcessBindingReceipt<ProcessAuditCustody>>
+  reconcileProcessEvidence(c: ProcessBindingCall<E>, input: { sourceEventId: string; fingerprint: string }): Promise<ProcessBindingReceipt<ProcessAuditCustody>>
+}
+```
+
+Maps exactly to submit(event, AuditAssertion) / reconcileReceipt. Register immutable version-1 definitions for all enumerated process.* codes, allowed facts certainty and qualification refs only, derive actor, assurance, source and actual scope from verified producer, not assertion. Native scopeKind installation-system, tenant, group, personal-tenant or personal-installation as actually verified, source process. No evidence payload, reason text, file bytes or identifiers beyond bounded references. Return committed only on accepted durable custody of exact event and fingerprint; no acceptance from an acknowledgement of receipt intent. Reconcile original; gated effects pending until accepted.
+
+#### Privacy
+
+```ts
+export type ProcessPrivacyDecision = { outcome: 'allowed'|'restricted'|'consent-required'|'denied'|'unknown'; categories: readonly string[]; conditions: readonly ProcessSourceRef[] }
+export type ProcessRetention = { disposition: 'review'|'retain'|'restrict'|'anonymise'|'erase'|'unknown'; holds: readonly ProcessSourceRef[]; earliest?: string; latest?: string }
+export type ProcessDispositionInstruction = { instruction: ProcessSourceRef; target: ProcessSourceRef; action: 'preserve'|'restrict'|'correct'|'anonymise'|'erase'; correction?: { field: string; value: string|number|boolean|null }; holds: readonly ProcessSourceRef[]; notBefore?: string }
+export interface ProcessPrivacyFacet<E> {
+  disclosure(c: ProcessBindingCall<E>, i: { resource: ProcessSourceRef; activity: ProcessSourceRef; operation: string; categories: readonly string[]; subject?: ProcessSourceRef; recipient?: ProcessSourceRef; at: string }): Promise<ProcessQualification<ProcessPrivacyDecision>>
+  retention(c: ProcessBindingCall<E>, i: { resource: ProcessSourceRef; activity: ProcessSourceRef; category: string; trigger: ProcessSourceRef; subject: ProcessSourceRef; at: string }): Promise<ProcessQualification<ProcessRetention>>
+  qualifyDisposition(c: ProcessBindingCall<E>, i: { instruction: ProcessSourceRef; target: ProcessSourceRef }): Promise<ProcessQualification<ProcessDispositionInstruction>>
+  acknowledgeDisposition(c: ProcessBindingCall<E>, i: ProcessBindingCommand & { instruction: ProcessSourceRef; target: ProcessSourceRef; state: 'preserved'|'restricted'|'corrected'|'anonymised'|'erased'|'held'|'pending'|'refused'|'unknown' }): Promise<ProcessBindingReceipt<{ instruction: ProcessSourceRef; target: ProcessSourceRef }>>
+}
+```
+
+Project resolveDisclosure/resolveRetention and verified rights/disposition source-owner coordination. Resolve the actual authorised controller and applicable activity independently, preserve Process target scope, including personal installation, with qualified controller association. Do not infer consent from permission or legal basis from retention defaults. Complete current coverage and holds required; unknown/partial restricts disclosure and blocks disposal. Qualify exact instruction, purpose, target revision, permitted field correction and holding state; verify legal and procedural reservations before irreversible effect. Process owns enforcement of its records; Privacy records actual outcome separately, never claims erasure merely from dispatch. File custody is separately qualified by Storage. No duplicate Privacy rules or new general disposition service.
+
+#### Policy
+
+```ts
+export type ProcessPolicyFacts = { operation: string; definition: string; category?: string; stage?: string }
+export type ProcessProcedureRequirement = { requirement: ProcessSourceRef; route: ProcessSourceRef; mandatoryStages: readonly string[]; minimumQuorum?: Readonly<Record<string,number>>; distinctApprovers?: number; validUntil?: string }
+export type ProcessPolicyEvaluation = { outcome: 'not-required'|'required'|'unknown'|'conflicting'; policyRevisions: readonly ProcessSourceRef[]; requirements: readonly ProcessProcedureRequirement[] }
+export interface ProcessPolicyFacet<E> {
+  evaluateProcess(c: ProcessBindingCall<E>, i: { definition: 'process.governed-operation'; target: ProcessSourceRef; operationKey: string; digest: string; facts: ProcessPolicyFacts }): Promise<ProcessQualification<ProcessPolicyEvaluation>>
+  qualifyProcess(c: ProcessBindingCall<E>, i: { evaluation: ProcessSourceRef; target: ProcessSourceRef; operationKey: string; digest: string; facts: ProcessPolicyFacts }): Promise<ProcessQualification<ProcessPolicyEvaluation>>
+}
+```
+
+Project evaluatePolicy/qualifyEvaluation using registered source definition process.governed-operation, exact typed facts and immutable OperationBinding. Resolve applicable authorities for actual source scope without flattening personal or group into an unconstrained tenant or installation rule. Complete current policy revisions, exact digest and operation, all named mandatory requirements, selectors and constraints remain bound to native policy requirement refs, no inferred not-required from missing binding; conflicting/unknown or stale refuse. Use original Policy evaluation reference for Workflow admission; Workflow resolves exact native requirements from these refs via source evidence verification, not a shortened route list. No source signature replacement.
+
+#### Workflow
+
+```ts
+export type ProcessApprovalBinding = { requestKey: string; target: ProcessSourceRef; stageRun?: ProcessSourceRef; operationKey: string; digest: string; route: ProcessSourceRef;
+  evaluation?: ProcessSourceRef; requirements: readonly ProcessSourceRef[]; participants: readonly ProcessSourceRef[] }
+export type ProcessApprovalOutcome = { case: ProcessSourceRef; binding: ProcessApprovalBinding; disposition: 'approved'|'rejected'|'cancelled'|'pending'|'unknown'; qualification: 'current'|'contested'|'expired'|'unknown'; evidence: readonly ProcessSourceRef[] }
+export interface ProcessWorkflowFacet<E> {
+  validateRoute(c: ProcessBindingCall<E>, route: ProcessSourceRef): Promise<ProcessQualification<{ route: ProcessSourceRef; eligible: boolean }>>
+  requestProcessApproval(c: ProcessBindingCall<E>, i: ProcessBindingCommand & { binding: ProcessApprovalBinding }): Promise<ProcessBindingReceipt<ProcessSourceRef>>
+  readProcessApproval(c: ProcessBindingCall<E>, i: { case: ProcessSourceRef; expected: ProcessApprovalBinding }): Promise<ProcessQualification<ProcessApprovalOutcome>>
+  withdrawProcessApproval(c: ProcessBindingCall<E>, i: ProcessBindingCommand & { case: ProcessSourceRef; reasonCode: string }): Promise<ProcessBindingReceipt<ProcessSourceRef>>
+}
+```
+
+Map to requestApproval/getOutcome/withdrawCase and SourceBindingRegistration.verifyRequirement. Provider registration is in the actual installation/tenant realm; preserve group restrictions and actual immutable source reference; a personal scope is supported only if Workflow route, approval participants and independently checked owner authority can be represented without widening; otherwise validation refuses. Workflow's own scope is distinct from Process scope. Definition-required approvals use exact route and bound current digest; governed operations carry exact Policy evaluation and every mandatory requirement, selectors, quorum, exclusions and validity checked by native Workflow source-bound case. Process supplies read-only requirement evidence independently without calling Workflow again; use the existing complete SourceBindingRegistration.verifyRequirement signature (no parallel case engine). A case ID is not approval; qualified approved current result binds exact source/operation/stage/digest, required routes and evidence; change invalidates; pending/contested/expired/unknown holds. Withdrawal uses unfinished case only. Allow two independently qualified scope contexts only with verified source association and grant, never grant by matching IDs.
+
+#### Task
+
+```ts
+export type ProcessTaskBinding = { requestKey: string; target: ProcessSourceRef; stageRun: ProcessSourceRef; requirement: string;
+  definition: ProcessSourceRef; subject: ProcessSourceRef; accountable: ProcessSourceRef; completion: 'reported'|'verified'; due?: string }
+export type ProcessTaskOutcome = { task: ProcessSourceRef; binding: ProcessTaskBinding; state: 'draft'|'open'|'inProgress'|'blocked'|'awaitingVerification'|'completed'|'cancelled'|'archived';
+  qualification: 'none'|'asserted'|'selfCertified'|'verified'; cycle: number; evidence: readonly ProcessSourceRef[]; withdrawn: boolean; contested: boolean }
+export interface ProcessTaskFacet<E> {
+  validateTaskDefinition(c: ProcessBindingCall<E>, definition: ProcessSourceRef, qualification: 'reported'|'verified'): Promise<ProcessQualification<{ definition: ProcessSourceRef; eligible: boolean }>>
+  requestWork(c: ProcessBindingCall<E>, i: ProcessBindingCommand & { binding: ProcessTaskBinding }): Promise<ProcessBindingReceipt<ProcessSourceRef>>
+  getWorkOutcome(c: ProcessBindingCall<E>, i: { task: ProcessSourceRef; binding: ProcessTaskBinding }): Promise<ProcessQualification<ProcessTaskOutcome>>
+  withdrawWork(c: ProcessBindingCall<E>, i: ProcessBindingCommand & { task: ProcessSourceRef; binding: ProcessTaskBinding; reasonCode: string }): Promise<ProcessBindingReceipt<ProcessSourceRef>>
+}
+```
+
+The approved Task design TASK-17 defines requestWork, getWorkOutcome and withdrawWork, permission task.source:request for trusted source only, no HTTP route for these operations. Definition references are validated authorised template/requirement definitions in actual target scope; copy published template values without weakening source requirements. Group or genuine installation only; personal never. For tenant-wide Process only an explicitly qualified Task tenantWorkGroup in the same actual tenant and separately authorised source binding can be selected; unsupported or absent binding refuses. A repeated source owner/scope/requestKey returns original task, differing input refuses; original immutable source binding includes target revision and source completion requirement. Completion reported requires completed with selfCertified or verified, verified requires completed/verified with independent verifier; assertion, cancelled, reopened wrong cycle, withdrawn, contested, stale or unknown never qualifies. Withdrawal of unfinished work cancels it as withdrawn; completed work retains record and withdrawal disposition. A completed outcome is evidence only, not Process progression. Preserve existing UUID facet; this bounded Process source-work target does not claim the entire Task contract is complete.
+
+#### Storage
+
+```ts
+export type ProcessFileFacts = { file: ProcessSourceRef; digest: string; bytes: number; mediaType: string }
+export type ProcessStagedGrant = { transfer: ProcessSourceRef; grant: { url: string; method: 'PUT'; headers: Readonly<Record<string,string>>; expiresAt: string; bytes: number; digest: string } }
+export type ProcessDeliveryGrant = { file: ProcessSourceRef; url: string; expiresAt: string; bytes: number; mediaType: string }
+export interface ProcessStorageFacet<E> {
+  beginProcessUpload(c: ProcessBindingCall<E>, i: ProcessBindingCommand & { target: ProcessSourceRef; name: string; bytes: number; digest: string; mediaType: string }): Promise<ProcessBindingReceipt<ProcessStagedGrant>>
+  claimProcessUpload(c: ProcessBindingCall<E>, i: ProcessBindingCommand & { transfer: ProcessSourceRef }): Promise<ProcessBindingReceipt<ProcessFileFacts>>
+  deliverProcessFile(c: ProcessBindingCall<E>, i: { file: ProcessFileFacts; eligibility: ProcessSourceRef }): Promise<ProcessQualification<ProcessDeliveryGrant>>
+  disposeProcessFile(c: ProcessBindingCall<E>, i: ProcessBindingCommand & { file: ProcessSourceRef; instruction: ProcessSourceRef }): Promise<ProcessBindingReceipt<{ file: ProcessSourceRef; state: 'restricted'|'completed'|'held'|'pending'|'unknown' }>>
+  reconcileProcessTransfer(c: ProcessBindingCall<E>, i: { source: ProcessSourceRef; commandId: string }): Promise<ProcessBindingReceipt<ProcessFileFacts | ProcessStagedGrant | { file: ProcessSourceRef; state: 'restricted'|'completed'|'held'|'pending'|'unknown' }>>
+}
+```
+
+Use the registered Storage consumer process, exact independently verified source/target scope, data region, allowance and source authority; map signUpload, claim, signDownload, remove and operationStatus. Selected Process mode requires signed staging and private protected signed delivery. Mediated-only/unsupported scope is not eligible; no arbitrary URLs, public URL, direct bucket, tokens in outputs/logs beyond authorised short-lived grant. Claim only exact staged size/media/digest and immutable reference after verified byte placement, as quarantined/unpublished evidence; no delivery until current Content Security eligibility and Process disclosure/audit authority. Preserve native transfer and original command identity on uncertainty. Disposal uses exact instruction, holds, reservations and copy status; completed only with actual qualified removal, pending/unknown/held remain so. Group/personal source retains its actual owner; verify explicit storage association and provider scope without broadening delivery.
+
+#### ContentSecurity
+
+```ts
+export type ProcessMaterial = { file: ProcessSourceRef; digest: string; bytes: number; mediaType: string; source: ProcessSourceRef }
+export interface ProcessContentSecurityFacet<E> {
+  requestProcessAssessment(c: ProcessBindingCall<E>, i: ProcessBindingCommand & { material: ProcessMaterial }): Promise<ProcessBindingReceipt<ProcessSourceRef>>
+  getProcessEligibility(c: ProcessBindingCall<E>, i: { material: ProcessMaterial; assessment?: ProcessSourceRef; stage: 'evidence-acceptance'|'protected-delivery' }): Promise<ProcessQualification<{ outcome: 'eligible'|'ineligible'|'unknown'; assessment: ProcessSourceRef; digest: string }>>
+}
+```
+
+Map to Content Security assessment admission and current getEligibility with exact material immutable bytes/digest/revision, actual source scope and policy. Interpret evidence-acceptance and protected-delivery through the provider's registered admission/exposure stages, only if current complete evidence covers exact intended use. Incomplete, unknown, indicator, failed detector, stale/expired or mismatched evidence never becomes eligible. No scan or file custody in Process; do not infer safety from a Storage receipt. Verify current again before protected use and respect revocation.
+
+#### LegalCompliance
+
+```ts
+export interface ProcessLegalFacet<E> {
+  qualifyProcessConstraints(c: ProcessBindingCall<E>, i: { resource: ProcessSourceRef; activity: ProcessSourceRef; operation: string; categories: readonly string[]; at: string }): Promise<ProcessQualification<{ outcome: 'permitted'|'not-applicable'|'restricted'|'held'|'unknown'; constraints: readonly ProcessSourceRef[]; holds: readonly ProcessSourceRef[] }>>
+}
+```
+
+Use getQualifiedConstraints and current hold qualifications, true controller, activity, jurisdiction, actual resource and scope. No inference of no obligation from empty or stale answer; not-applicable only qualified with complete coverage. Irreversible disposition follows native legal reservation/receipt where required, with exact source fence and qualified holds; never infer erasure or transfer regulatory ownership.
+
+#### Notifications
+
+```ts
+export interface ProcessNotificationsFacet<E> {
+  submitProcessNotice(c: ProcessBindingCall<E>, i: ProcessBindingCommand & { intent: 'assignment'|'due-soon'|'overdue'|'escalation'|'exception'|'verification-needed'|'conclusion'; target: ProcessSourceRef; recipients: readonly ProcessSourceRef[]; link: string }): Promise<ProcessBindingReceipt<{ notice: ProcessSourceRef }>>
+}
+```
+
+Map to submitNotice with registered immutable Process notice definitions, exact typed source resource/revision, idempotency and source validity. Recipients are current qualified role holders, not inferred from membership, link is safe source-owned route, no evidence, free text or sensitive facts. If scope has no supported provider context (e.g. no tenant), omit only the notice, preserve Process work list. Committed means custody, no channel delivery or action inference.
+
+#### Logging
+
+```ts
+export interface ProcessLoggingFacet<E> {
+  submitProcessDiagnostic(c: ProcessBindingCall<E>, i: { eventId: string; code: 'process.validation-failed'|'process.capacity-rejected'|'process.dependency-unavailable'|'process.request-retry'|'process.result-unknown'|'process.relay-lag'|'process.work-exhausted'|'process.storage-failed'|'process.invariant-failed'|'process.readiness-changed'|'process.recovery-started'|'process.recovery-completed'; operation: string; durationMs?: number; resultClass: string; occurredAt: string }): Promise<ProcessBindingReceipt<{ diagnostic: ProcessSourceRef }>>
+}
+```
+
+Project LoggingService.submit/submitDurable/getReceipt with immutable registered code definitions and actual source scope, correlation, technical outcome, duration and approved severity. No evidence values, actor IDs, request payload, raw error or subject ref. Unknown or unavailable does not change Process commitment; no recursive diagnostics.
+
+#### Observability
+
+```ts
+export interface ProcessObservabilityFacet<E> {
+  recordProcessSignal(c: ProcessBindingCall<E>, i: { signal: 'open-count'|'blocked-count'|'due-age'|'relay-age'|'pending-requests'|'unknown-requests'|'exhausted-work'|'readiness'|'operation-duration'; value: number; unit: 'count'|'seconds'|'milliseconds'|'boolean'; observedAt: string }): Promise<ProcessQualification<{ accepted: boolean }>>
+}
+```
+
+Uses registered Process source instruments and recorder/submitTelemetry/submitSourceHealth; only bounded declared units, qualified scope, current observed time, technical health/counters, no identifiable source data or business result. If privacy or provider scope prevents disclosure, reject/drop and mark optional technical mode degraded; no fabricated health.
+
+#### MessageQueue
+
+```ts
+export type ProcessCommittedEvent = { schemaVersion: 1; eventId: string; source: 'process'; type: string; resource: ProcessSourceRef; revision: string; effectiveAt: string; recordedAt: string; correlationId: string; causationId?: string; state?: string }
+export interface ProcessMessageQueueFacet<E> {
+  handoffProcessEvent(c: ProcessBindingCall<E>, event: ProcessCommittedEvent): Promise<ProcessBindingReceipt<{ eventId: string }>>
+  reconcileProcessEvent(c: ProcessBindingCall<E>, i: { eventId: string; source: ProcessSourceRef }): Promise<ProcessBindingReceipt<{ eventId: string }>>
+}
+```
+
+Map to MqService.handoff/reconcileCustody using the registered Process source-owned immutable outbox claim MqSourceClaimPort, validated event catalogue and exact source sequence/identity. Scope mapping only when independently qualified, no widening into unrelated group/installation. No private table access, facts/evidence/reason/personal details. Provider custody accepted only after durable exact handoff; duplicates same event, out-of-order reconciled, retry same identity, unavailable/unknown retained in Process outbox; no business effect from transport.
+
+#### Search
+
+```ts
+export interface ProcessSearchFacet<E> {
+  publishProcessProjection(c: ProcessBindingCall<E>, i: ProcessBindingCommand & { resource: ProcessSourceRef; title: string; state: string }): Promise<ProcessBindingReceipt<{ projection: ProcessSourceRef }>>
+  withdrawProcessProjection(c: ProcessBindingCall<E>, i: ProcessBindingCommand & { resource: ProcessSourceRef }): Promise<ProcessBindingReceipt<{ resource: ProcessSourceRef }>>
+}
+```
+
+Use existing source-registration/index-projection for authorised minimal Process definition and instance titles/ref/state. Verify scope and exact source revision, query access at index and current Process permission on opening. Restriction/withdrawal/disposal invalidate projection; late events must not resurrect; stale or unknown not authoritative. No evidence, reason, personal detail, private terms or general full-text engine in Process. If scope cannot be supported, omit discovery, native authorised filtering remains.
 
 ### Target composition and presentation boundary
 
@@ -117,11 +371,44 @@ export type WorkspaceSelection = { enabled: false } | {
 export type PolicySelection<P> = { kind: 'no-policy-source-applies' } | { kind: 'bound'; provider: P }
 export type RequiredProviderKey = 'iam-integration' | 'identity' | 'authorisation' | 'clock' | 'configuration' | 'audit' | 'privacy' | 'cryptographic' | 'uuid-generator' | 'error-normalisation'
 export type OptionalProviderKey = 'workflow' | 'task' | 'storage' | 'content-security' | 'legal-compliance' | 'scheduler' | 'message-queue' | 'notifications' | 'logging' | 'observability' | 'search' | 'theme-manager' | 'ui'
-export type ProviderBindings = Readonly<Record<RequiredProviderKey, object> & Partial<Record<OptionalProviderKey, object>>>
-export interface ProcessComposition<E, P extends ProviderBindings> {
+export interface ProcessClockBinding<E> {
+  clock: Pick<ReturnType<typeof import('@nuxt-layers/clock/core').createRequiredClock>,
+    'now'|'read'|'parse'|'isValid'|'add'|'compare'|'resolveLocal'|'toZone'|'toInstant'|'isValidTimeZone'|'serialise'>
+  qualifyTime(c: ProcessBindingCall<E>, reading: string): Promise<ProcessQualification<{ instant: string; synchronised: true }>>
+}
+export interface ProcessCryptoBinding<E> {
+  service: Pick<typeof import('@nuxt-layers/cryptographic'),
+    'discoverProfiles'|'generateDigest'|'verifyDigest'|'encrypt'|'decrypt'|'encodeValue'|'decodeValue'>
+  policy: import('@nuxt-layers/cryptographic').Policy
+  keyProvider: import('@nuxt-layers/cryptographic').KeyProvider
+  resolveProtection(c: ProcessBindingCall<E>, input: { purpose: 'cursor'|'portable-definition'; resource: ProcessSourceRef }):
+    Promise<ProcessQualification<{ protection: import('@nuxt-layers/cryptographic').Protection;
+      recovery: import('@nuxt-layers/cryptographic').Recovery;
+      profile: 'cose-a256gcm-direct-v1'|'cose-a256gcm-wrap-v1' }>>
+}
+export interface ProcessSchedulerBinding<E> {
+  service: Pick<import('@nuxt-layers/scheduler/core').SchedulerService,'registerContribution'|'reconcileContributions'>
+  resolveContext(c: ProcessBindingCall<E>): Promise<ProcessQualification<import('@nuxt-layers/scheduler/core').Context>>
+}
+export type ProviderBindings<E> = Readonly<{
+  'iam-integration': ProcessIamFacet<E>; identity: ProcessIdentityFacet<E>;
+  authorisation: ProcessAuthorisationFacet<E>; clock: ProcessClockBinding<E>;
+  configuration: ProcessConfigurationFacet<E>; audit: ProcessAuditFacet<E>; privacy: ProcessPrivacyFacet<E>;
+  cryptographic: ProcessCryptoBinding<E>;
+  'uuid-generator': Pick<typeof import('@nuxt-layers/uuid-generator'),'generateUuid'>;
+  'error-normalisation': Pick<typeof import('@nuxt-layers/error-normalisation'),'normaliseError'>;
+  workflow?: ProcessWorkflowFacet<E>; task?: ProcessTaskFacet<E>; storage?: ProcessStorageFacet<E>;
+  'content-security'?: ProcessContentSecurityFacet<E>; 'legal-compliance'?: ProcessLegalFacet<E>;
+  scheduler?: ProcessSchedulerBinding<E>; 'message-queue'?: ProcessMessageQueueFacet<E>;
+  notifications?: ProcessNotificationsFacet<E>; logging?: ProcessLoggingFacet<E>;
+  observability?: ProcessObservabilityFacet<E>; search?: ProcessSearchFacet<E>;
+  'theme-manager'?: { compatibility: 1; layer: '@nuxt-layers/theme-manager'; vocabulary: 'SemanticPresentationTheme' };
+  ui?: { compatibility: 1; layer: '@nuxt-layers/ui' };
+}>
+export interface ProcessComposition<E> {
   database: { runtime: PgPool; migration: PgPool; diagnostic: PgPool }
-  providers: P
-  policy: PolicySelection<unknown>
+  providers: ProviderBindings<E>
+  policy: PolicySelection<ProcessPolicyFacet<E>>
   evidenceSources: Readonly<Record<string,EvidenceSource<E>>>
   modes: ModeSelection
   workspace: WorkspaceSelection
@@ -134,11 +421,14 @@ export interface ProcessHandle<E> {
   stop(): Promise<void>
   readiness(): Promise<{ ready: boolean; reasons: readonly string[] }>
   dueWork: ProcessDueWorkFacet
+  reportingSource: import('@nuxt-layers/reporting/contracts').ReportSource
 }
-export declare function composeProcess<E, P extends ProviderBindings>(options: ProcessComposition<E,P>): Promise<ProcessHandle<E>>
+export declare function composeProcess<E>(options: ProcessComposition<E>): Promise<ProcessHandle<E>>
 ```
 
-P denotes the provider binding record described in the table; its value types are intentionally not finalised pending cross-owner reconciliation. keys are repository identifiers (e.g. 'iam-integration', 'identity', 'authorisation', 'clock', 'configuration', 'audit', 'privacy', 'cryptographic', 'uuid-generator', 'error-normalisation'). Required keys cannot be absent. A selected optional provider must be present and compatible; the policy declaration is explicit and an unknown bound source refuses governed operations. This is a target composition outline: precise provider aggregate typing cannot be finalised for unpublished/incompatible facets. Provider absence or incompatibility must be reported by readiness, not replaced by test data. Production composition cannot accept test doubles; isolated substitutes are explicitly selected through test-only composition.
+Required keys cannot be absent. A selected optional provider must be present and compatible; the Policy declaration is explicit and an unknown bound source refuses governed operations. Required unavailable dependencies make readiness false; a mode unsupported for the actual scope refuses the specific definition or operation. Production composition cannot accept test doubles; isolated substitutes are explicitly selected through test-only composition.
+
+Clock uses the provider-required instance, never the default system time. qualifyTime is the host's Infrastructure-owned independent time-quality evidence, not a Clock export. Supply a verified synchronised reading matching the exact serialised instant, current scope and operation deadline; Process checks freshness and revalidates before commitment. No fallback. Cryptographic uses native Context and Authority.check under current IAM permission, exact purpose and scope, canonical UTF-8 JCS bytes with sha256-v1 and sha256-hex, or the selected compatible authenticated-encryption profile for protected cursors. resolveProtection selects qualified opaque key references and profile only; it does not perform encryption, change authority or select business outcomes. Process constructs the authenticated context from the actual scope, purpose, cursor kind, filter, snapshot and expiry; invalid authentication, expired cursor or wrong context refuses. Use the existing native UUID and Error Normalisation binding. Scheduler resolveContext establishes the actual Scheduler context for the registered Process workload; Process builds native contributions itself, with the preserved due-work eligibility, result and fence. Theme Manager and UI fields are feature-selection declarations only: compose their existing public Nuxt layer and compatible published theme/runtime and controls; no new presentation API, no Theme Manager changes, workspace disabled if incompatible. No runtime import of Reporting is required; the reportingSource is a structurally compatible, owner-supplied source contribution.
 
 The single call validates scopes, registration, required bindings, mode consistency and source ownership; registers permissions, settings, policy definition, handlers, help and messages; and returns an HTTP adapter and lifecycle hooks. start completes initial checks and recovery before readiness; stop is idempotent and releases or completes claims. The host may mount the optional default Nuxt layer with presentation enabled and configured base path (default /process); no host-owned Process rules. The raw Request adapter handles only /api/process paths, never establishes caller identity from the request payload.
 
@@ -163,7 +453,7 @@ Apply Persistence, Installation Architecture and ADR-0012 DEP-01–08. The depen
 | UUID Generator: generate-uuid; Error Normalisation: normalise-error | Yes | Refuse creation; use the generic safe error |
 | Policy: policy-evaluation | When a policy source is bound | Refuse governed operations |
 | Workflow: approval-case, approval-outcome | For approval requirements and governed operations | Publication refused if unselected; open requirements stay unmet |
-| Task: task-definition, task-completion, task-verification | For task requirements | As above |
+| Task: task-definition, task-completion, task-verification | For task requirements in installation, authorised group or tenant-wide with separately qualified same-tenant work group | Publication/adoption refused for unsupported tenant-wide or personal source work; unfinished requests may be withdrawn; completed evidence is requalified |
 | Storage: staged-transfer, file-delivery, file-deletion; Content Security: assessment-request, eligibility | For document upload | References still usable; uploads unavailable |
 | Legal Compliance: qualified-constraint | When a legal constraint applies | Hold affected operations when unknown |
 | Scheduler: schedule-registration, occurrence-dispatch | Optional | Own maintenance handles due work |
@@ -332,7 +622,9 @@ export type MigrationEffect = { instance: ProcessRef; status: 'eligible' | 'refu
 export type MigrationPreview = { digest: string; effects: readonly MigrationEffect[] }
 export type JobState = 'pending' | 'running' | 'completed' | 'partial' | 'failed' | 'unknown'
 export type MigrationJob = { ref: ProcessRef; state: JobState; results: readonly { instance: ProcessRef; receipt: Receipt<InstanceSummary> }[] }
-export type PortableDefinition = { schemaVersion: 1; content: DefinitionContent }
+export type PortableReference = { mappingKey: Key; owner: string; type: string }
+export type Portable<T> = T extends Ref ? PortableReference : T extends readonly (infer U)[] ? readonly Portable<U>[] : T extends object ? { [K in keyof T]: Portable<T[K]> } : T
+export type PortableDefinition = { schemaVersion: 1; content: Omit<Portable<DefinitionContent>, 'roles'> & { roles: readonly Omit<Portable<RoleDefinition>, 'defaultAssignees'>[] } }
 export type ReferenceMapping = Readonly<Record<string, Ref>>
 export type UploadOffer = { ref: ProcessRef; expiresAt: Instant; transfer: Ref;
   method: 'PUT'; deliveryUrl: string; headers: Readonly<Record<string,string>>; bytes: number; digest: string }
@@ -445,6 +737,7 @@ export interface ProcessHandlers<E> {
   relayCommitted(c: Context<E>, input: { limit: number }): Promise<WorkResult>
   receiveSourceChange(c: Context<E>, input: { eventId: Id; reference: Ref; revision: string }): Promise<WorkResult>
   receiveProviderOutcome(c: Context<E>, input: { eventId: Id; request: Ref; revision: string }): Promise<WorkResult>
+  verifyProcedureEvidence: import('@nuxt-layers/workflow').SourceBindingRegistration['verifyRequirement']
 }
 ```
 
@@ -539,9 +832,13 @@ A source domain implements the **evidence source** port for each fact type it of
 
 Committed events use the common event envelope, version 1, source `process`: `definition.published`, `definition.retired`, `definition.offer-changed`, `instance.started`, `instance.state-changed`, `instance.concluded`, `instance.reopened`, `instance.qualification-changed`, `instance.migrated`, `stage.activated`, `stage.completed`, `stage.returned`, `stage.overdue`, `requirement.changed`, `assignment.changed`, `exception.raised`, `exception.resolved` and `disposition.completed`, each prefixed `process.`. They carry identifiers, revision, scope, state, correlation and causation, never facts, evidence values, reasons or personal details. The outbox preserves per-aggregate order; delivery through Message Queue is at least once; consumers deduplicate, detect gaps by revision and confirm by query. Without Message Queue, queries remain authoritative.
 
-Definition export is versioned UTF-8 JSON of behaviour and text, without tenant identifiers, people, offers or instances. Import treats it as untrusted, requires local mapping of roles, routes, source types and child definitions, and creates a draft only. Instance export is a purpose-limited snapshot: JSON keeps history and provenance; CSV gives summaries, neutralises formulae and states omissions. Instances cannot be imported; recovery uses owner restore.
+Definition export is versioned UTF-8 JSON of behaviour and text, without tenant identifiers, people, offers or instances. Every local reference is replaced by a portable owner/type and symbolic mappingKey; repeated references share a key. Default role assignees are omitted (never exported as person identities). Import rejects missing, extra or wrong-type mappings and resolves current local authority before creating a draft. Import treats it as untrusted, requires local mapping of roles, routes, source types and child definitions, and creates a draft only. Instance export is a purpose-limited snapshot: JSON keeps history and provenance; CSV gives summaries, neutralises formulae and states omissions. Instances cannot be imported; recovery uses owner restore.
 
 Measures are instances by definition, version and outcome; open, blocked and overdue counts; cycle time and stage duration, with paused time shown separately; due-date attainment; returns, waivers, exceptions and contested outcomes. Each states period, denominator, snapshot time, coverage and unknowns, respects scope and suppresses identifying small groups. Optional Reporting consumes this source contract; optional Search receives only authorised definition and instance titles, references and state, and results are rechecked on opening.
+
+Process implements the existing ReportSource provider interface, not a private table reader or a second reporting engine. Register sourceId 'process', projectionId 'process-measures', contractVersion '1', schemaRevision 1, retrieval 'aggregates', exact source-owned purposes and eligibilityRuleRef, no detailFields and support corrections/withdrawals true. Source partitions use the actual qualified compatible provider scope and independently authorised association; no invented group or cross-scope aggregation. Supported groupable fields definition, version and outcome (tokens or positive integer version); measure IDs instances, open, blocked, overdue, cycle-time, stage-duration, due-date-attainment, returns, waivers, exceptions and contested-outcomes. Counts use count, durations use average seconds with eligible/known/missing and denominator, attainment uses ratio with explicit denominator. Process performs authorised source-side selection, grouping and minimum cohort suppression; not-known is null, never zero. Use existing ReportSource.readSnapshot/readBatch/verifyCurrent signatures and SourcePage with one generation/cutoff, safe omissions, stable cursor, watermark and current qualification before release. Withdrawn, restricted or changed watermark refuses an outdated release; no details, evidence values or personal labels. Process's native getMeasures remains independent of Reporting. Neither owner imports the other's private code; no reverse runtime dependency.
+
+For queue handoff the event aggregate becomes resource and revision is the decimal string of the same aggregate revision; scope remains in the resource, and all timestamps, event identity, source, type, correlation, causation and safe state are preserved. Process owns the outbox and stable duplicate handling; queue custody never establishes domain completion. Search publishes/withdraws with the exact source command and revision, and opening still uses the current authorised Process query. Privacy instruction handling qualifies the exact instruction, target, current retention/hold and selected Storage operation before acknowledging disposition; acknowledgement is not substitute for deletion or restriction evidence.
 
 Notification intents cover assignment, due soon, overdue, escalation, exception, verification needed and conclusion, addressed to current role holders, with a safe link and no evidence. Delivery proves nothing.
 
@@ -578,7 +875,7 @@ Every definition and instance has exactly one owner context, fixed by trusted se
 | Group | One group within a tenant | An organisation's or department's processes |
 | Personal | A person's personal group, within a tenant or the installation's personal context | Private checklists and cases |
 
-No context inherits access from another. There is no anonymous or public access. Public participation, such as a complaint from a visitor, is received by the responsible domain or host, which starts an instance with its service identity.
+Tenant-wide protected authority uses the independently qualified actual tenant and its founding/root group anchor, without changing ownership or granting group authority. Installation-personal means the permanent Domain 3 personal group without a tenant, never Domain 2. No context inherits access from another. There is no anonymous or public access. Public participation, such as a complaint from a visitor, is received by the responsible domain or host, which starts an instance with its service identity.
 
 An instance always runs in the same context as its definition version. Definitions cross contexts only by **adoption**: the source owner offers a published version to named tenants, groups or people, or to all tenants for an installation definition; an authorised recipient copies it into their own context. Each recipient scope is authorised separately, and an offer discloses only the offered version. The copy records source definition and version. Later source versions are advertised to adopters but never applied automatically. Withdrawing an offer stops new adoption and does not alter copies. No instance, assignment, evidence or participant travels with a definition.
 
@@ -615,7 +912,7 @@ Approval, wait and process requirements cannot be verified by hand. Approval req
 
 Stages form an acyclic graph through `after`. Stages whose prerequisites are met run in parallel; a stage with several prerequisites waits for all of them. Conditions express choices. They use only start facts, data fields and decisions from preceding stages, with equality, ordering, membership, all, any and not. A missing or wrongly typed value blocks evaluation, including under negation. Repetition happens only through an authorised, bounded **return**.
 
-Validation rejects unknown or duplicate keys, cycles, unreachable stages, conditions that read later or unknown values, no entry stage, an unbound role, a return target that is not a predecessor, mandatory requirements that could never be satisfied, unavailable selected providers, referenced definitions that are unpublished, recursive or nested more than five deep, and limits in §5.1. A version has at most 20 roles and 50 start facts, and a data requirement at most 50 fields. Preview takes example facts and returns the stages that would apply, without creating anything.
+Validation rejects unknown or duplicate keys, cycles, unreachable stages, conditions that read later or unknown values, no entry stage, an unbound role, a return target that is not a predecessor, mandatory requirements that could never be satisfied, unavailable selected providers, referenced definitions that are unpublished, recursive or nested more than five deep, and limits in Settings and §2.10. Task requirements are rejected at definition validation, publication and adoption for personal ownership. Tenant-wide ownership is supported only when the referenced Task definition's actual group scope is the explicitly authorised same-tenant Task tenantWorkGroup, independently qualified at publication, start and request; retain the actual Process tenant source and owner, never convert them to a group or installation. Otherwise reject publication/adoption or retain the unmet requirement as a blocker. Workflow must retain the exact resource and its scope, including when it uses a parent registration realm. Document uploads use the signed transfer capability only; unsupported transfer admission refuses. A version has at most 20 roles and 50 start facts, and a data requirement at most 50 fields. Preview takes example facts and returns the stages that would apply, without creating anything.
 
 ### 2.3 Instances and states (PROC-03, PROC-07)
 
@@ -1022,19 +1319,11 @@ Every operation, handler, permission, event and lifecycle rule above is availabl
 
 Use expected revisions and original command IDs, recheck current evidence at commitment, and treat pending or unknown as neither success nor failure. Never infer governance, permission, domain outcome or provider delivery from a local receipt. All provider calls are independently scoped; no arbitrary URLs, public access, tenant inheritance or automatic domain action. Keep pinned versions and original history; never overwrite earlier outcome.
 
-## Open reconciliation and acceptance boundary
+## Reconciliation and acceptance boundary
 
-The conceptual record declares coherent responsibilities. The following are contract-publication/compatibility gaps, not permission to invent provider APIs:
+The approved architecture defines exact tenant-wide and installation-personal authority and the Task source-scope restriction. The owner-published bounded provider projections above preserve each existing native signature; Process uses the exact structural binding, not a replacement artefact contract or runtime reverse dependency. The owner mappings, errors, scope, currentness and qualification are normative. Project and Checkout consume the Process target operations startInstance, getInstance, getOutcome, getReceipt and submitSourceEvidence; their domain transaction or milestone remains theirs. Neither infers domain completion from a Process state or event. Reporting uses the native source contribution above, never private persistence. Theme Manager is unchanged; selected workspace requires independently accepted compatible presentation dependencies. Headless operation is independent.
 
-- Task's published root contains a UUID binding only. Its approved task conceptual design names requestWork, getWorkOutcome and withdrawWork, limited to authorised group or installation source work, never personal work. Its task-definition, task-completion and task-verification behaviour needs a full owner contract for admission, stable correlation, qualified completion and withdrawal. Keep Task mode unavailable until matched. The *Process provider scope proposal* in RESOURCES.md clarifies definition/adoption validation and the unsupported tenant-wide case. This clarification is proposed, not yet accepted; it does not create a provider interface or allow scope conversion.
-- IAM Integration exposes a scoped target but its root still identifies the full suite as unreconciled. Exact tenant-wide and installation-personal scope representation, authoritative group resolution and query candidate coverage require agreement with Identity and Authorisation; never fabricate a group or elevate scope. The same mapping must be accepted for Workflow, Audit, Privacy, Configuration and other selected providers that do not represent the Process context.
-- Workflow's source-binding contract has installation/tenant registration kinds; exact group and personal resources, qualification, binding and withdrawal require owner agreement. Policy's exact scope and requirement revision must match. No approval bypass.
-- Storage's signed vs mediated transfer and Process's document-upload mode require exact admission, claim, safety and delivery binding; unsupported transfer modes refuse and no URL is fabricated.
-- Project and Checkout root contracts are bounded dependency facets, not complete Process consumption contracts. Their conceptual designs retain domain result ownership. Reconcile start/evidence/outcome and qualified milestone gates when their public contracts are prepared. The G3 two-independent-consumer condition remains a future implementation gate.
-- Theme Manager's existing root contract reports its own architectural integration blocker. No change to Theme Manager; the optional workspace remains inactive until compatible bindings are accepted.
-- Provider contracts other than the preserved Scheduler/UUID facets are reviewed at target-interface level. The exact per-provider aggregate TypeScript binding and interoperability verification remain open, including Process-specific Audit evidence definitions, Privacy disposition/refusal, workflow evidence, reporting and search contribution; no alternate provider method, owner or scope is established here. Verify each owner-published operation, shape, error and qualification before enabling the selected integration.
-
-Mocks reproduce the listed scoped inputs, validation, deterministic outcomes, separation of duty, duplicate/revision conflict, lifecycle, pause/lapse, provider unavailability, expiry, audit gate, outbox ordering, evidence revocation and uncertain-effect reconciliation. Only isolated test composition may substitute a port; no mock can grant production access or substitute evidence custody. Verify paired independent consumers against accepted provider revisions, and record gaps at the owner before declaring full contract acceptance.
+Mocks reproduce the listed scoped inputs, validation, deterministic outcomes, separation of duty, duplicate/revision conflict, lifecycle, pause/lapse, provider unavailability, expiry, audit gate, outbox ordering, evidence revocation and uncertain-effect reconciliation. Only isolated test composition may substitute a port; no mock can grant production access or substitute evidence custody. Verify paired independent consumers against the owner-published target revisions. The package, deployment, G2–G4 conformance, two independent consumers and operational acceptance remain future implementation gates; target publication is not runtime evidence.
 
 ## 7. Acceptance criteria
 
@@ -1059,7 +1348,7 @@ Governing decisions are ADR-0001, 0002, 0006, 0008, 0009, 0011, 0012, 0016–001
 | G4 | Domain cooperation | A source domain starts a process, supplies verified facts and reads a qualified outcome, then applies its own checks before committing; Process completion alone changes no domain result, Workflow decision, Task or Project milestone |
 | G4 | Installation | Bootstrap does not depend on Process; scoped connections, readiness, restart, recovery and revocation are demonstrated in the composed host |
 
-These are future implementation acceptance requirements. The open reconciliation section records target contract gaps; no implementation or operational acceptance is implied.
+These are future implementation acceptance requirements. The reconciled target bindings are specified above; no implementation or operational acceptance is implied.
 
 ## Preserved compatibility facets
 

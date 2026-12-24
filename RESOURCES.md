@@ -56,7 +56,7 @@ Normative. Links follow the latest accepted revision on each default branch; no 
 
 ## Provider and consumer contracts
 
-Provider contracts govern their published interfaces; targets are not accepted runtime bindings. Where a facet is missing, the approved conceptual design governs the relationship, not invented provider signatures.
+Provider contracts govern their published interfaces. These bounded target bindings are not operational acceptance; the approved conceptual design governs their ownership and scope. The reconciliation evidence below identifies the exact owner-published changes.
 
 | Owner | Reference |
 |---|---|
@@ -100,8 +100,29 @@ Provider contracts govern their published interfaces; targets are not accepted r
 | Architecture technical resource catalogue | Verified standards and references (BPMN, ISO 9001, OWASP ASVS, WCAG, XState, Ajv) | [RESOURCES.md](https://github.com/nuxt-layers/architecture/blob/master/RESOURCES.md) |
 | RFC 9457 | HTTP problem details | [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) |
 
-## Proposed architectural reconciliation (not yet accepted)
+## Accepted architectural and owner-contract reconciliation
 
 | Entry | Purpose | Reference |
 |---|---|---|
-| Process provider scope proposal | Clarify Task-supported contexts and explicit refusal when providers cannot represent actual owner scope | [Architecture PR #250](https://github.com/nuxt-layers/architecture/pull/250) |
+| Process provider scope | Clarify Task source scope and refusal when no compatible provider binding exists | [Architecture PR #250](https://github.com/nuxt-layers/architecture/pull/250) |
+| Exact Process authority and transfer | Tenant-wide root/founding-group anchor, installation-personal group, signed-only transfer and optional presentation | [Architecture PR #251](https://github.com/nuxt-layers/architecture/pull/251) |
+| identity | Bounded Process-facing public contract | [PR #60](https://github.com/nuxt-layers/identity/pull/60) |
+| authorisation | Bounded Process-facing public contract | [PR #47](https://github.com/nuxt-layers/authorisation/pull/47) |
+| iam-integration | Bounded Process-facing public contract | [PR #38](https://github.com/nuxt-layers/iam-integration/pull/38) |
+| configuration | Bounded Process-facing public contract | [PR #40](https://github.com/nuxt-layers/configuration/pull/40) |
+| audit | Bounded Process-facing public contract | [PR #9](https://github.com/nuxt-layers/audit/pull/9) |
+| privacy | Bounded Process-facing public contract | [PR #4](https://github.com/nuxt-layers/privacy/pull/4) |
+| policy | Bounded Process-facing public contract | [PR #5](https://github.com/nuxt-layers/policy/pull/5) |
+| workflow | Bounded Process-facing public contract | [PR #7](https://github.com/nuxt-layers/workflow/pull/7) |
+| task | Bounded Process-facing public contract | [PR #2](https://github.com/nuxt-layers/task/pull/2) |
+| storage | Bounded Process-facing public contract | [PR #21](https://github.com/nuxt-layers/storage/pull/21) |
+| content-security | Bounded Process-facing public contract | [PR #5](https://github.com/nuxt-layers/content-security/pull/5) |
+| legal-compliance | Bounded Process-facing public contract | [PR #5](https://github.com/nuxt-layers/legal-compliance/pull/5) |
+| notifications | Bounded Process-facing public contract | [PR #6](https://github.com/nuxt-layers/notifications/pull/6) |
+| logging | Bounded Process-facing public contract | [PR #8](https://github.com/nuxt-layers/logging/pull/8) |
+| observability | Bounded Process-facing public contract | [PR #4](https://github.com/nuxt-layers/observability/pull/4) |
+| message-queue | Bounded Process-facing public contract | [PR #11](https://github.com/nuxt-layers/message-queue/pull/11) |
+| search | Bounded Process-facing public contract | [PR #4](https://github.com/nuxt-layers/search/pull/4) |
+| reporting | Bounded Process-facing public contract | [PR #4](https://github.com/nuxt-layers/reporting/pull/4) |
+| project | Bounded Process-facing public contract | [PR #2](https://github.com/nuxt-layers/project/pull/2) |
+| checkout | Bounded Process-facing public contract | [PR #5](https://github.com/nuxt-layers/checkout/pull/5) |
